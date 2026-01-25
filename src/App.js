@@ -1,23 +1,77 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import TaskList from "./components/TaskList";
+import AddTaskModal from "./components/AddTaskModal";
+import Header from "./components/Header";
+import "./App.css";
 
 function App() {
+  const [tasks, setTasks] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
+  const [searchText, setSearchText] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+
+  // Add task
+  const addTask = (task) => {
+    setTasks([...tasks, task]);
+  };
+
+  // Delete task
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((task) => task.id !== id));
+  };
+
+  // Toggle complete
+  const toggleComplete = (id) => {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    );
+  };
+
+  // Filtered tasks
+  const filteredTasks = tasks
+    .filter((task) =>
+      task.title.toLowerCase().includes(searchText.toLowerCase())
+    )
+    .filter((task) =>
+      filterStatus === "all"
+        ? true
+        : filterStatus === "completed"
+        ? task.completed
+        : !task.completed
+    );
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className={`app ${theme}`}>
+      <Header
+        openModal={() => setIsModalOpen(true)}
+        theme={theme}
+        setTheme={setTheme}
+        searchText={searchText}
+        setSearchText={setSearchText}
+        filterStatus={filterStatus}
+        setFilterStatus={setFilterStatus}
+      />
+
+      <TaskList
+        tasks={filteredTasks}
+        toggleComplete={toggleComplete}
+        deleteTask={deleteTask}
+      />
+
+      {isModalOpen && (
+        <AddTaskModal
+          closeModal={() => setIsModalOpen(false)}
+          addTask={addTask}
+        />
+      )}
+
+      {/* Footer signature */}
+      <footer className="footer">
+        Created by Anmol Rai, UID 23BAI70355
+      </footer>
     </div>
   );
 }
